@@ -222,3 +222,12 @@ input,select,textarea{font-size:16px}
  .side-toggle b{color:var(--gold-light)}
  .client-shell{padding-top:4px}
 }
+/* Autenticador: link/chave para quem está no celular e "troquei de celular" (30/11). */
+.totp-alt{max-width:520px;margin:12px 0 18px;padding:14px 16px;border:1px solid var(--champagne);border-radius:14px;background:#fffaf3}
+.totp-alt .actions{flex-wrap:wrap}
+.totp-alt a.primary{text-decoration:none;justify-content:center}
+.totp-key{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;letter-spacing:.06em;word-break:break-all;user-select:all;background:#fff;border:1px dashed var(--gold-light);border-radius:10px;padding:10px 12px}
+.mfa-lost{max-width:520px;margin-top:22px;font-size:15px}
+.mfa-lost summary{cursor:pointer;font-weight:700;color:var(--gold-text)}
+.mfa-lost ol{padding-left:20px}
+.mfa-requests{margin-bottom:24px}

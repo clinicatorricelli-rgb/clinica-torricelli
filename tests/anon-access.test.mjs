@@ -28,11 +28,13 @@ async function database(){
 }
 const list=async(pg,sql)=>(await pg.query(sql)).rows.map(r=>r.name).sort();
 
-test('visitante sem login só alcança o catálogo, a regra e a consulta de horários',async()=>{
+// confirm_mfa_reset: o link do e-mail de "refazer o autenticador" abre em qualquer navegador, sem
+// login; ele só aceita um código de 64 caracteres sorteado e guardado apenas como SHA-256.
+test('visitante sem login só alcança o catálogo, a regra, a consulta de horários e o link de confirmação do autenticador',async()=>{
  const pg=await database();
  assert.deepEqual(await list(pg,`select p.proname as name from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and has_function_privilege('anon',p.oid,'execute') and p.prokind='f'
-  and not exists(select 1 from pg_depend d where d.objid=p.oid and d.deptype='e')`),['available_slots','booking_info'],
+  and not exists(select 1 from pg_depend d where d.objid=p.oid and d.deptype='e')`),['available_slots','booking_info','confirm_mfa_reset'],
   'funções executáveis pelo anônimo');
  assert.deepEqual(await list(pg,`select c.relname as name from pg_class c join pg_namespace n on n.oid=c.relnamespace
   where n.nspname='public' and c.relkind in ('r','p','v') and has_table_privilege('anon',c.oid,'select')`),['booking_rules','services'],

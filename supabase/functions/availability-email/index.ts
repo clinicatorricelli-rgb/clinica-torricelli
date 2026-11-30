@@ -89,6 +89,16 @@ const db = {
     if (!sql) throw new Error('database_not_configured');
     await sql`select private.finish_client_whatsapp(${id}::uuid,${outcome}::text,${providerId}::text,${code}::text)`;
   },
+  // E-mails de segurança do painel (refazer o autenticador).
+  async prepareSecurityEmail() {
+    if (!sql) throw new Error('database_not_configured');
+    const [row] = await sql`select private.prepare_security_email() as job`;
+    return row.job;
+  },
+  async finishSecurityEmail(id: string, outcome: string, providerId: string | null, code: string | null) {
+    if (!sql) throw new Error('database_not_configured');
+    await sql`select private.finish_security_email(${id}::uuid,${outcome}::text,${providerId}::text,${code}::text)`;
+  },
   async unsubscribe(token: string) {
     if (!sql) throw new Error('database_not_configured');
     const [row] = await sql`select private.unsubscribe_availability_email(${token}::text) as revoked`;
