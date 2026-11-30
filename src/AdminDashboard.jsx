@@ -7,6 +7,7 @@ import AdminBookings from './AdminBookings';
 import AdminCalendar from './AdminCalendar';
 import AdminAccounts from './AdminAccounts';
 import AdminWhatsApp from './AdminWhatsApp';
+import AdminMfaRequests from './AdminMfaRequests';
 import {todayInClinic} from './booking.mjs';
 
 // Painel da Eduarda com menu à esquerda: cada assunto numa tela própria.
@@ -29,6 +30,7 @@ export default function AdminDashboard({onSignOut}){
   ...(onSignOut?[{key:'sair',label:'Sair da conta',icon:'logout',onClick:onSignOut}]:[]),
  ];
  return <SideNav title="Painel da Eduarda" items={items} active={section} onSelect={setSection}>
+  <AdminMfaRequests/>
   {section==='agenda'&&<AdminCalendar/>}
   {section==='proximos'&&<AdminBookings view="upcoming"/>}
   {section==='taxas'&&<AdminBookings view="fees"/>}
