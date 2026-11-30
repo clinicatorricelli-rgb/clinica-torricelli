@@ -83,7 +83,10 @@ function App(){
  async function prepareMfa(){await action(async()=>{
   const list=await supabase.auth.mfa.listFactors();if(list.error)throw list.error;
   const existing=existingTotp(list.data);
-  if(existing){setFactor(existing.id);setFactorVerified(existing.status==='verified');if(!qr&&existing.status!=='verified')setMessage('Configuração retomada. Se já escaneou o QR Code, digite o código atual do aplicativo. Se ainda não escaneou, use Gerar novo QR Code.');return;}
+  if(existing&&(existing.status==='verified'||qr)){setFactor(existing.id);setFactorVerified(existing.status==='verified');return;}
+  // Configuração começada e não confirmada (ex.: a pessoa saiu da tela): gera um QR Code novo
+  // sozinho, com link e chave, em vez de pedir "Gerar novo QR Code" (pedido do usuário em 30/11).
+  if(existing){for(const f of list.data.all??[]){if(f.factor_type==='totp'&&f.status==='unverified'){const r=await supabase.auth.mfa.unenroll({factorId:f.id});if(r.error)throw r.error;}}}
   const {data,error}=await supabase.auth.mfa.enroll({factorType:'totp',friendlyName:'Clínica Torriceli'});if(error)throw error;setFactor(data.id);setQr(data.totp.qr_code);setTotpLink({uri:data.totp.uri,secret:data.totp.secret});
  });}
  async function restartMfa(){await action(async()=>{
