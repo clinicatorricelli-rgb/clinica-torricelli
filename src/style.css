@@ -231,3 +231,9 @@ input,select,textarea{font-size:16px}
 .mfa-lost summary{cursor:pointer;font-weight:700;color:var(--gold-text)}
 .mfa-lost ol{padding-left:20px}
 .mfa-requests{margin-bottom:24px}
+/* Antecedência por serviço (03/12) */
+.service-notice{margin-top:28px;padding-top:18px;border-top:1px solid var(--champagne)}
+.notice-list{display:grid;gap:8px;max-width:640px}
+.notice-row{display:grid;grid-template-columns:minmax(0,1fr) 210px;align-items:center;gap:12px;margin:0;padding:8px 12px;border:1px solid var(--champagne);border-radius:12px;background:#fffaf3;font-size:15px}
+.notice-row select{margin:0}
+@media(max-width:600px){.notice-row{grid-template-columns:1fr}}
