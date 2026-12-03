@@ -237,3 +237,26 @@ test('antecedência mínima esconde e recusa horários próximos; só a Eduarda 
   assert.ok((await f.pg.query("select 1 from public.audit_log where action='booking.limits_changed'")).rows.length===1);
  }finally{await f.pg.close();}
 });
+
+test('antecedência por serviço: a Eduarda escolhe no painel e vale nos horários e no agendamento',async()=>{
+ const f=await fixture();try{
+  await assert.rejects(f.as(f.ana,()=>f.rpc('public.admin_set_service_notice(1,60)')),/Admin MFA required/);
+  assert.deepEqual(await f.asAdmin(()=>f.rpc('public.admin_set_service_notice(1,5000)')),{ok:false,reason:'invalid_notice'});
+  assert.deepEqual(await f.asAdmin(()=>f.rpc('public.admin_set_service_notice(999,60)')),{ok:false,reason:'service_not_found'});
+  // Geral em 48 h; Lash Lifting (1) com 1 h.
+  await f.asAdmin(()=>f.rpc('public.admin_set_booking_limits(2880,2)'));
+  assert.deepEqual(await f.asAdmin(()=>f.rpc('public.admin_set_service_notice(1,60)')),{ok:true,service_id:1,min_notice_minutes:60});
+  const info=(await f.pg.query('select public.booking_info() as r')).rows[0].r;
+  assert.deepEqual(info.service_notice,{'1':60});assert.equal(info.min_notice_minutes,2880);
+  const day=(await f.pg.query("select to_char(d,'YYYY-MM-DD') as d from (select (now() at time zone 'America/Sao_Paulo')::date+i as d from generate_series(1,2) i) x where extract(isodow from d)<>7 order by d limit 1")).rows[0].d;
+  const s1=await f.slots(1,day),s2=await f.slots(18,day);
+  assert.ok(s1.length>s2.length,'serviço com 1 h mostra mais horários que o da regra geral');
+  assert.ok(s1.includes(new Date(`${day}T06:00:00-03:00`).toISOString()),'o primeiro horário do dia já aparece');
+  assert.equal((await f.book(f.ana,1,`${day}T06:00:00-03:00`)).ok,true,'agenda com 1 h de antecedência');
+  assert.deepEqual(await f.book(f.bia,18,`${day}T10:00:00-03:00`),{ok:false,reason:'slot_unavailable'},'outro serviço segue a regra geral');
+  // Voltar ao padrão.
+  await f.asAdmin(()=>f.rpc('public.admin_set_service_notice(1,null)'));
+  assert.deepEqual((await f.pg.query('select public.booking_info() as r')).rows[0].r.service_notice,{});
+  assert.equal((await f.pg.query("select count(*)::int n from public.audit_log where action='booking.service_notice_changed'")).rows[0].n,2);
+ }finally{await f.pg.close();}
+});

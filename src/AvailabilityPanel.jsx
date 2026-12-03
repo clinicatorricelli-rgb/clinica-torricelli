@@ -13,6 +13,8 @@ export function AvailabilityPreview({selectedService=1,session=null,booking=null
  useEffect(()=>{let alive=true;if(!supabase)return;setLoading(true);setError('');supabase.rpc('available_slots',{p_service_id:Number(service),p_day:day}).then(({data,error})=>{if(!alive)return;if(error){setError('Não foi possível consultar os horários.');setSlots([]);}else setSlots(data||[]);setLoading(false);});return()=>{alive=false;};},[day,service,reload]);
  const canBook=!!(supabase&&booking?.enabled&&booking.rule);
  const svc=catalog.find(s=>s.id===Number(service));
+ // Antecedência do serviço escolhido (ou a geral), definida pela Eduarda no painel.
+ const notice=booking?.service_notice?.[String(service)]??booking?.min_notice_minutes;
  function choose(slot){setChosen(slot);setAccepted(false);setRequest(crypto.randomUUID());setResult(null);}
  async function confirm(e){e.preventDefault();if(!chosen||!accepted||busy)return;setBusy(true);setResult(null);
   try{
@@ -27,7 +29,7 @@ export function AvailabilityPreview({selectedService=1,session=null,booking=null
  }
  const slotText=s=>`${clock(s.starts_at)}–${clock(s.ends_at)}`;
  return <section className="availability-preview"><p className="eyebrow">{canBook?'AGENDAMENTO':'CONSULTA DE DISPONIBILIDADE'}</p><h2>Encontre seu horário</h2>
- <p>{canBook?`Escolha um horário para agendar. Não há pagamento para agendar.${booking.min_notice_minutes?` Agendamentos com pelo menos ${duration(booking.min_notice_minutes)} de antecedência.`:''} Horários de São Paulo.`:'A agenda online está temporariamente fechada. Esta consulta não reserva horário. Horários de São Paulo.'}</p>
+ <p>{canBook?`Escolha um horário para agendar. Não há pagamento para agendar.${notice?` Este serviço pode ser agendado com pelo menos ${duration(notice)} de antecedência.`:''} Horários de São Paulo.`:'A agenda online está temporariamente fechada. Esta consulta não reserva horário. Horários de São Paulo.'}</p>
  <div className="form-grid"><label>Serviço<select value={service} onChange={e=>setService(e.target.value)}>{catalog.map(s=><option key={s.id} value={s.id}>{s.name} · {s.variant} · {s.duration_minutes} min</option>)}</select></label><label>Dia<input type="date" min={today()} value={day} onChange={e=>setDay(e.target.value)}/></label></div>
  {!supabase?<p>Consulta disponível só com o site conectado.</p>:loading?<p role="status">Consultando horários…</p>:error?<p role="alert">{error}</p>:slots.length?<>
   <p>{money(slots[0].price_cents)}. {canBook?'Sem pagamento para agendar.':'Nenhuma cobrança nesta consulta.'}{canBook&&svc?.requires_intake?' Este serviço exige a ficha preenchida em Minha conta.':''}</p>

@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';import {supabase} from './supabase';import {money,lateFee} from './catalog.mjs';
 import {when,clock,todayInClinic,addDays,statusLabel,feeLabel,duration} from './booking.mjs';
+import ServiceNotice from './ServiceNotice';
 const noticeOptions=[0,60,120,180,240,360,720,1440,2880];
 
 // Eduarda's panel (role + second factor, enforced again by every database function).
@@ -51,9 +52,10 @@ export default function AdminBookings({view='upcoming'}){
   {!limits?<button disabled={busy} onClick={()=>{setLimits({notice:data.min_notice_minutes,max:data.max_future_bookings});setMessage('');}}>Alterar limites</button>
   :<form className="confirm-box" onSubmit={saveLimits}><div className="form-grid"><label>Antecedência mínima<select value={limits.notice} onChange={e=>setLimits({...limits,notice:Number(e.target.value)})}>{noticeOptions.map(m=><option key={m} value={m}>{duration(m)}</option>)}</select></label>
    <label>Agendamentos futuros por cliente<select value={limits.max} onChange={e=>setLimits({...limits,max:Number(e.target.value)})}>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n}</option>)}</select></label></div>
-   <div className="actions"><button className="primary" disabled={busy}>{busy?'Aguarde…':'Salvar limites'}</button><button type="button" disabled={busy} onClick={()=>setLimits(null)}>Voltar</button></div></form>}</div>}
+   <div className="actions"><button className="primary" disabled={busy}>{busy?'Aguarde…':'Salvar limites'}</button><button type="button" disabled={busy} onClick={()=>setLimits(null)}>Voltar</button></div></form>}
+  <ServiceNotice globalNotice={data.min_notice_minutes}/></div>}
  {message&&<p className="message" role="status">{message}</p>}
- {view==='fees'&&<><p className="account-details-hint">Taxa nasce como proposta e só vira cobrança depois da sua decisão. Para cobrar a falta de uma cliente, marque "Faltou: cobrar taxa" no atendimento dela.</p><h3>Taxas em aberto</h3>
+ {view==='fees'&&<><p className="account-details-hint">Taxa nasce como proposta e só vira cobrança depois da sua decisão. Para cobrar a falta de uma cliente, toque em "Faltou" e depois em "Cobrar taxa" no atendimento dela.</p><h3>Taxas em aberto</h3>
  {data.open_fees.length?data.open_fees.map(f=><article className="availability-change" key={f.id}>
   <strong>{money(f.amount_cents)} · {f.reason==='no_show'?'Falta':'Cancelou com menos de 24 h'} · {f.status==='proposed'?'aguardando sua decisão':'cobrança confirmada'}</strong>
   <p>{customer(f.customer)} · {f.appointment.service.name} · {f.appointment.service.variant} · {when(f.appointment.starts_at)}</p>

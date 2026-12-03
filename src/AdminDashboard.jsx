@@ -22,7 +22,7 @@ export default function AdminDashboard({onSignOut}){
   {key:'agenda',label:'Agenda',icon:'calendar'},
   {key:'proximos',label:'Próximos e cancelar',icon:'clock'},
   {key:'taxas',label:'Taxas e faltas',icon:'receipt',badge:openFees||null},
-  {key:'horarios',label:'Horários de atendimento',icon:'settings'},
+  {key:'horarios',label:'Bloqueios de horário',icon:'settings'},
   {key:'clientes',label:'Clientes',icon:'users'},
   {key:'fichas',label:'Fichas',icon:'clipboard'},
   {key:'whatsapp',label:'Alertas no WhatsApp',icon:'bell'},
