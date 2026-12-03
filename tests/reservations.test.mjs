@@ -92,7 +92,7 @@ test('agendamento usa identidade da sessão, congela valores, é idempotente e r
   assert.ok(!(await f.slots(1)).includes(iso(f.at('13:30'))),'mas nada que invada o horário das 14h');
   assert.deepEqual(await f.book(f.bia,1,f.at('14:00')),{ok:false,reason:'slot_unavailable'});
   assert.deepEqual(await f.book(f.bia,1,f.at('14:05')),{ok:false,reason:'slot_unavailable'},'fora da grade de 15 minutos');
-  assert.deepEqual(await f.book(f.bia,1,f.at('08:00')),{ok:false,reason:'slot_unavailable'},'manhã restrita continua fechada');
+  assert.deepEqual(await f.book(f.bia,1,f.at('05:30')),{ok:false,reason:'slot_unavailable'},'antes das 6h continua fechado');
   assert.deepEqual(await f.book(f.bia,1,f.at('14:00'),crypto.randomUUID(),'versao-antiga'),{ok:false,reason:'rule_changed'});
   assert.deepEqual(await f.book(f.admin,1,f.at('18:00')),{ok:false,reason:'profile_incomplete'},'sem nome e WhatsApp não agenda');
   assert.deepEqual(await f.book(f.ana,2,f.at('16:00')),{ok:false,reason:'intake_required'},'extensão de cílios exige ficha');
@@ -201,17 +201,22 @@ test('falta, taxa e baixa dependem sempre da Eduarda com segundo fator; taxa con
  }finally{await f.pg.close();}
 });
 
-test('publicação de horários e avisos por e-mail continuam funcionando depois da migração',async()=>{
+test('fim do estágio: manhãs abertas desde as 6h e bloqueio publicado fecha o período',async()=>{
  const f=await fixture();try{
   const before=await f.slots(1);
+  assert.ok(before.includes(iso(f.at('06:00'))),'segunda abre às 6h');assert.ok(before.includes(iso(f.at('08:00'))),'manhã aberta');
+  assert.ok(!before.some(s=>s<iso(f.at('06:00'))),'nada antes das 6h');
+  assert.equal((await f.pg.query("select count(*)::int n from public.availability_restrictions where until_date is null or until_date>=(now() at time zone 'America/Sao_Paulo')::date")).rows[0].n,0,'restrição do estágio encerrada');
   const result=await f.asAdmin(async()=>{
-   const draft=(await f.pg.query("select * from public.save_availability_draft($1,'open','07:00','11:00','Fixture manhã')",[f.monday])).rows[0];
+   const draft=(await f.pg.query("select * from public.save_availability_draft($1,'block','06:00','09:00','Fixture compromisso')",[f.monday])).rows[0];
    return f.rpc('public.publish_availability_draft($1,$2)',[draft.id,draft.revision]);
   });
-  assert.equal(result.published,true);assert.equal(result.notice_pending,true);
-  const after=await f.slots(1);assert.ok(after.length>before.length);assert.ok(after.includes(iso(f.at('07:00'))));
-  assert.equal((await f.pg.query('select private.email_publication_available($1) as ok',[result.publication_id])).rows[0].ok,true);
-  assert.equal((await f.book(f.ana,1,f.at('07:00'))).ok,true,'manhã publicada pode ser agendada');
+  assert.equal(result.published,true);
+  const after=await f.slots(1);
+  assert.ok(!after.includes(iso(f.at('06:00')))&&!after.includes(iso(f.at('08:00'))),'bloqueio fecha o período');
+  assert.ok(after.includes(iso(f.at('09:00'))),'depois do bloqueio continua aberto');
+  assert.deepEqual(await f.book(f.ana,1,f.at('06:00')),{ok:false,reason:'slot_unavailable'});
+  assert.equal((await f.book(f.ana,1,f.at('09:00'))).ok,true);
  }finally{await f.pg.close();}
 });
 
