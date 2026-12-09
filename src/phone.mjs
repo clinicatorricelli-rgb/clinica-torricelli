@@ -26,3 +26,13 @@ export function toE164(input) {
 }
 // Mostra um número salvo no formato brasileiro, sem o +55.
 export const formatPhone = e164 => (e164 && e164.startsWith('+55') ? maskPhone(e164.slice(3)) : (e164 || ''));
+// Celular (DDD + 9 + 8 dígitos): só ele recebe o código do cadastro pelo WhatsApp.
+export const isMobile = e164 => /^\+55[1-9][1-9]9\d{8}$/.test(e164 || '');
+// Campo "E-mail ou WhatsApp" do Entrar e do Recuperar senha: {email} ou {phone}; null se não der para saber.
+export function loginId(input) {
+ const value = String(input || '').trim();
+ if (value.includes('@')) return {email: value};
+ if (/[a-z]/i.test(value)) return null;
+ const phone = toE164(value);
+ return phone ? {phone} : null;
+}

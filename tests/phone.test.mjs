@@ -20,3 +20,14 @@ test('máscara enquanto digita e exibição do número salvo',()=>{
  assert.equal(formatPhone('+5519983851726'),'(19) 98385-1726');
  assert.equal(formatPhone(null),'');
 });
+
+test('cadastro pelo WhatsApp só com celular; Entrar aceita e-mail ou WhatsApp',async()=>{
+ const {isMobile,loginId}=await import('../src/phone.mjs');
+ assert.equal(isMobile('+5519983851726'),true);
+ assert.equal(isMobile('+551933334444'),false,'fixo não recebe código');
+ assert.equal(isMobile(null),false);
+ assert.deepEqual(loginId(' Ana@Example.test '),{email:'Ana@Example.test'});
+ assert.deepEqual(loginId('(19) 98385-1726'),{phone:'+5519983851726'});
+ assert.deepEqual(loginId('+55 19 98385 1726'),{phone:'+5519983851726'});
+ assert.equal(loginId('ana'),null);assert.equal(loginId('123'),null);assert.equal(loginId(''),null);
+});

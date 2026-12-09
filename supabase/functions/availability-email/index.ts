@@ -2,6 +2,7 @@ import postgres from 'npm:postgres@3.4.7';
 import { createAvailabilityEmailHandler } from '../_shared/availability-email.mjs';
 import { createResendWebhookHandler } from '../_shared/resend-webhook.mjs';
 import { createWhatsappStatusHandler } from '../_shared/whatsapp-status.mjs';
+import { createSendCodeHandler } from '../_shared/send-code.mjs';
 
 // Server-only configuration. No request can choose a recipient or message.
 const connection = Deno.env.get('SUPABASE_DB_URL');
@@ -123,6 +124,13 @@ const whatsappStatusHandler = createWhatsappStatusHandler({
   },
 });
 
+// Código de confirmação do cadastro pelo WhatsApp: o Supabase Auth assina cada chamada.
+const sendCodeHandler = createSendCodeHandler({
+  secret: Deno.env.get('SEND_CODE_HOOK_SECRET'),
+  whatsappKey: Deno.env.get('WHATSAPP_360_API_KEY'),
+  log: (line: string) => console.log(line),
+});
+
 Deno.serve(createAvailabilityEmailHandler({
   db,
   cronSecret: Deno.env.get('AVAILABILITY_CRON_SECRET'),
@@ -131,4 +139,5 @@ Deno.serve(createAvailabilityEmailHandler({
   supabaseUrl: Deno.env.get('SUPABASE_URL'),
   webhookHandler,
   whatsappStatusHandler,
+  sendCodeHandler,
 }));

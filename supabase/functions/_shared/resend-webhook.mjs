@@ -24,13 +24,18 @@ function rawBytes(rawBody) {
   return bytes;
 }
 
-/** `now` is a millisecond timestamp, Date, or a function returning either. */
-export async function verifyResendWebhook(rawBody, headers, secret, {now = Date.now} = {}) {
+/**
+ * Standard Webhooks signature (the protocol of Svix/Resend and of the Supabase Auth hooks):
+ * HMAC-SHA256 over "id.timestamp.body" with the whsec_ secret, five-minute clock window.
+ * `headerPrefix` is 'svix' for Resend and 'webhook' for Supabase. Throws on anything invalid
+ * and returns the verified raw body. `now` is a millisecond timestamp, Date, or a function.
+ */
+export async function verifySignedBody(rawBody, headers, secret, {now = Date.now, headerPrefix = 'svix'} = {}) {
   const body = rawBytes(rawBody);
   const h = headers instanceof Headers ? headers : new Headers(headers);
-  const eventId = h.get('svix-id');
-  const timestamp = h.get('svix-timestamp');
-  const signatures = h.get('svix-signature');
+  const eventId = h.get(`${headerPrefix}-id`);
+  const timestamp = h.get(`${headerPrefix}-timestamp`);
+  const signatures = h.get(`${headerPrefix}-signature`);
   if (!eventId || !/^[A-Za-z0-9_-]{1,128}$/.test(eventId)
       || !timestamp || !/^\d{1,13}$/.test(timestamp)
       || !signatures || signatures.length > 4096
@@ -61,6 +66,12 @@ export async function verifyResendWebhook(rawBody, headers, secret, {now = Date.
     verified = matches || verified;
   }
   if (!verified) invalid();
+  return {body, eventId};
+}
+
+/** `now` is a millisecond timestamp, Date, or a function returning either. */
+export async function verifyResendWebhook(rawBody, headers, secret, {now = Date.now} = {}) {
+  const {body, eventId} = await verifySignedBody(rawBody, headers, secret, {now, headerPrefix: 'svix'});
 
   let payload;
   try { payload = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(body)); }
@@ -73,7 +84,7 @@ export async function verifyResendWebhook(rawBody, headers, secret, {now = Date.
   return {eventId, emailId, type: payload.type};
 }
 
-async function boundedBody(request) {
+export async function boundedBody(request) {
   const declaredLength = request.headers.get('content-length');
   if (declaredLength && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > MAX_BODY_BYTES)) {
     throw new RangeError('Body too large');

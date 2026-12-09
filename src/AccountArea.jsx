@@ -4,6 +4,7 @@ import MyAppointments from './MyAppointments';
 import AlertPreferences from './AlertPreferences';
 import ClientIntake from './ClientIntake';
 import WhatsappConsent from './WhatsappConsent';
+import {formatPhone} from './phone.mjs';
 
 // Área da cliente: menu à esquerda (agendamentos, taxas, dados, ficha, avisos, sair) e,
 // no primeiro acesso, um passo a passo até a ficha preenchida. Depois disso, não aparece mais.
@@ -21,7 +22,7 @@ export default function AccountArea({session,profile,profileComplete,profileForm
   return()=>{alive=false;};
  },[uid]);
  const steps=[
-  {key:'conta',label:'Criar a conta e confirmar o e-mail',done:true},
+  {key:'conta',label:session.user.email?'Criar a conta e confirmar o e-mail':'Criar a conta e confirmar o WhatsApp',done:true},
   {key:'dados',label:'Informar seu nome e WhatsApp',done:profileComplete},
   {key:'ficha',label:'Preencher sua ficha',done:!!hasIntake||skipped},
  ];
@@ -67,9 +68,9 @@ export default function AccountArea({session,profile,profileComplete,profileForm
   </section>}
   {section==='agendamentos'&&<MyAppointments userId={uid} version={bookingsVersion} onChanged={onBookingsChanged} onBook={onBook}/>}
   {section==='taxas'&&<MyAppointments userId={uid} version={bookingsVersion} onChanged={onBookingsChanged} onBook={onBook} view="fees"/>}
-  {section==='dados'&&<section className="account-section"><h2>Meus dados</h2><p className="account-details-hint">E-mail da conta: <strong>{session.user.email}</strong></p>{profileForm}
+  {section==='dados'&&<section className="account-section"><h2>Meus dados</h2><p className="account-details-hint">{session.user.email?<>E-mail da conta: <strong>{session.user.email}</strong></>:<>Você entra no site com o WhatsApp <strong>{formatPhone('+'+String(session.user.phone||'').replace(/\D/g,''))}</strong> e a sua senha.</>}</p>{profileForm}
    <p className="account-details-hint">Quer trocar a senha? <button className="inline-link" onClick={onChangePassword}>Definir nova senha</button></p></section>}
   {section==='ficha'&&<section className="account-section"><p className="account-details-hint">A ficha é obrigatória para extensão de cílios. Atualize se algo mudar na sua saúde.</p>{intake}</section>}
-  {section==='avisos'&&<><WhatsappConsent/><AlertPreferences userId={uid}/></>}
+  {section==='avisos'&&<><WhatsappConsent hasEmail={Boolean(session.user.email)}/><AlertPreferences userId={uid} hasEmail={Boolean(session.user.email)}/></>}
  </SideNav>;
 }

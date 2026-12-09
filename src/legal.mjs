@@ -1,8 +1,8 @@
 // Aviso de privacidade e termos de uso. Texto puro (sem rede), usado pelas páginas do site
 // e pelo rascunho de revisão. Mudou o conteúdo? Suba LEGAL_VERSION: o aceite gravado no
 // cadastro aponta para a versão aceita.
-export const LEGAL_VERSION = 'legal-2026-11-v1';
-export const LEGAL_DATE = '20 de novembro de 2026';
+export const LEGAL_VERSION = 'legal-2026-12-v1';
+export const LEGAL_DATE = '9 de dezembro de 2026';
 
 export const controller = {
  name: 'Eduarda Campos Torriceli',
@@ -26,7 +26,7 @@ export const privacy = {
   ]},
   {title: 'Quais dados usamos', blocks: [
    {list: [
-    'Cadastro: nome, e-mail, número de WhatsApp e senha. A senha fica guardada de forma cifrada pelo serviço de login e nem a clínica consegue lê-la.',
+    'Cadastro: nome, número de WhatsApp, senha e, se você escolher confirmar a conta por e-mail, o e-mail. A senha fica guardada de forma cifrada pelo serviço de login e nem a clínica consegue lê-la.',
     'Agendamentos: serviço, data e hora, remarcações, cancelamentos, faltas, taxas e pagamentos de taxa, e o registro de que você aceitou a regra de faltas (versão e data).',
     'Ficha de extensão de cílios: data de nascimento, sexo e endereço (opcionais), respostas sobre a sua saúde ligadas ao procedimento (gestação ou amamentação, procedimentos anteriores nos olhos, alergias a cosméticos, condições dos olhos, tratamento oncológico) e as autorizações que você marcar. As respostas de saúde são dados sensíveis e recebem cuidado redobrado.',
     'Dados técnicos do procedimento, anotados pela profissional, e fotos de acompanhamento, só quando você autorizar.',
@@ -38,6 +38,7 @@ export const privacy = {
   {title: 'Para que usamos', blocks: [
    {list: [
     'Criar e manter a sua conta, agendar, remarcar e cancelar atendimentos e prestar o serviço contratado. Base legal: execução de contrato (art. 7º, V, da LGPD).',
+    'Confirmar o seu cadastro e recuperar o acesso à conta, com um link no e-mail ou um código no WhatsApp, conforme você escolher. Base legal: execução de contrato.',
     'Avaliar se o procedimento é seguro para você, a partir da ficha. Base legal: o seu consentimento específico, dado ao marcar a autorização na ficha (art. 11, I). Sem a ficha, os procedimentos de extensão de cílios não podem ser agendados.',
     'Enviar mensagens sobre o seu atendimento: confirmação, lembretes e avisos de taxa. Base legal: execução de contrato. Pelo WhatsApp, só se você aceitar receber.',
     'Enviar avisos de novas vagas, se você pedir. Base legal: consentimento (art. 7º, I). Você pode desligar quando quiser em Minha conta.',
@@ -131,7 +132,7 @@ export const terms = {
    ]},
   ]},
   {title: 'Mensagens', blocks: [
-   'Você recebe por e-mail as mensagens de acesso à conta e, se aceitar, confirmações e lembretes pelo WhatsApp. Avisos de novas vagas são opcionais e podem ser desligados em Minha conta.',
+   'As mensagens de acesso à conta (confirmação do cadastro e recuperação de senha) chegam pelo canal que você escolheu no cadastro: um link no e-mail ou um código no WhatsApp, enviado pelo número da clínica. Se aceitar, você recebe pelo WhatsApp confirmações, avisos de remarcação e cancelamento e lembretes dos horários. Avisos de novas vagas são opcionais e podem ser desligados em Minha conta.',
   ]},
   {title: 'Disponibilidade do site', blocks: [
    'O site pode ficar fora do ar por manutenção ou falhas de terceiros. Nesses casos, fale com a clínica pelo WhatsApp. Serviços, preços e horários podem mudar, sem afetar os agendamentos já confirmados.',

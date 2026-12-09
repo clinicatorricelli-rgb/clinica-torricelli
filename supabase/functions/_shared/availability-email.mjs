@@ -101,7 +101,7 @@ async function sendEmail(job, payload, key, fetchImpl) {
   }
 }
 
-export function createAvailabilityEmailHandler({db, fetchImpl = fetch, cronSecret, resendKey, supabaseUrl, webhookHandler, whatsappKey, whatsappPacing = {}, whatsappStatusHandler}) {
+export function createAvailabilityEmailHandler({db, fetchImpl = fetch, cronSecret, resendKey, supabaseUrl, webhookHandler, whatsappKey, whatsappPacing = {}, whatsappStatusHandler, sendCodeHandler}) {
   return async function handle(request) {
     let corsHeaders = {};
     try {
@@ -109,6 +109,8 @@ export function createAvailabilityEmailHandler({db, fetchImpl = fetch, cronSecre
       if(url.pathname.endsWith('/webhook')) return webhookHandler ? await webhookHandler(request) : json({error:'webhook_not_configured'},503);
       // Retorno de status do WhatsApp (entregue/lida/falhou), vindo da 360dialog.
       if(url.pathname.endsWith('/whatsapp-status')) return whatsappStatusHandler ? await whatsappStatusHandler(request) : json({error:'webhook_not_configured'},503);
+      // Código de confirmação do cadastro pelo WhatsApp, chamado pelo Supabase Auth (gancho assinado).
+      if(url.pathname.endsWith('/send-code')) return sendCodeHandler ? await sendCodeHandler(request) : new Response(JSON.stringify({error:{http_code:500,message:'Envio de código indisponível.'}}),{status:500,headers:{'Content-Type':'application/json'}});
       if (url.pathname.endsWith('/unsubscribe')) {
         const origin=request.headers.get('origin');
         if(origin && !ALLOWED_ORIGINS.has(origin)) return json({error:'origin_not_allowed'},403);
