@@ -1,0 +1,28 @@
+[
+ {
+  "name": "clinica_codigo_verificacao",
+  "category": "AUTHENTICATION",
+  "language": "pt_BR",
+  "message_send_ttl_seconds": 600,
+  "components": [
+   {
+    "type": "BODY",
+    "add_security_recommendation": true
+   },
+   {
+    "type": "FOOTER",
+    "code_expiration_minutes": 10
+   },
+   {
+    "type": "BUTTONS",
+    "buttons": [
+     {
+      "type": "OTP",
+      "otp_type": "COPY_CODE",
+      "text": "Copiar código"
+     }
+    ]
+   }
+  ]
+ }
+]

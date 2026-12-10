@@ -121,13 +121,14 @@ async function providerErrorCode(response) {
 }
 
 // Envio de um modelo aprovado pela 360dialog (API oficial do WhatsApp).
-export async function sendTemplate(to, message, key, fetchImpl) {
+// `message.buttons`: componentes de botão (ex.: o "Copiar código" do código de verificação).
+export async function sendTemplate(to, message, key, fetchImpl, {timeoutMs = 8000} = {}) {
  const body = {
   messaging_product: 'whatsapp', recipient_type: 'individual', to: to.replace(/\D/g, ''), type: 'template',
-  template: {name: message.template, language: {code: 'pt_BR'}, components: [{type: 'body', parameters: message.params.map(text => ({type: 'text', text}))}]},
+  template: {name: message.template, language: {code: 'pt_BR'}, components: [{type: 'body', parameters: message.params.map(text => ({type: 'text', text}))}, ...(message.buttons || [])]},
  };
  try {
-  const response = await fetchImpl(API, {method: 'POST', headers: {'D360-API-KEY': key, 'Content-Type': 'application/json'}, body: JSON.stringify(body), signal: AbortSignal.timeout(8000)});
+  const response = await fetchImpl(API, {method: 'POST', headers: {'D360-API-KEY': key, 'Content-Type': 'application/json'}, body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs)});
   // Não copiar o corpo da resposta: pode conter números de telefone. Só o número do erro.
   if (!response.ok) return {outcome: response.status === 429 || response.status >= 500 ? 'retry' : 'failed', providerId: null, code: `http_${response.status}${await providerErrorCode(response)}`};
   const result = await response.json().catch(() => null);
