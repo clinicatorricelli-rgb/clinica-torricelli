@@ -1,5 +1,8 @@
 import React,{useEffect,useState} from 'react';import {supabase} from './supabase';import {catalog,money,lateFee} from './catalog.mjs';
-import {when,reasonMessage,ruleSummary,duration} from './booking.mjs';
+import {when,reasonMessage,ruleSummary,duration,addDays} from './booking.mjs';
+import DatePicker from './DatePicker';
+// Até quantos dias à frente a agenda aceita consulta (clinic_settings.availability_horizon_days).
+const HORIZON_DAYS=90;
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const clock=s=>new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'}).format(new Date(s));
 export function AvailabilityPreview({selectedService=1,session=null,booking=null,onBooked=()=>{},onAccount=()=>{},onRuleChanged=()=>{}}){
@@ -30,12 +33,12 @@ export function AvailabilityPreview({selectedService=1,session=null,booking=null
  const slotText=s=>`${clock(s.starts_at)}–${clock(s.ends_at)}`;
  return <section className="availability-preview"><p className="eyebrow">{canBook?'AGENDAMENTO':'CONSULTA DE DISPONIBILIDADE'}</p><h2>Encontre seu horário</h2>
  <p>{canBook?`Escolha um horário para agendar. Não há pagamento para agendar.${notice?` Este serviço pode ser agendado com pelo menos ${duration(notice)} de antecedência.`:''} Horários de São Paulo.`:'A agenda online está temporariamente fechada. Esta consulta não reserva horário. Horários de São Paulo.'}</p>
- <div className="form-grid"><label>Serviço<select value={service} onChange={e=>setService(e.target.value)}>{catalog.map(s=><option key={s.id} value={s.id}>{s.name} · {s.variant} · {s.duration_minutes} min</option>)}</select></label><label>Dia<input type="date" min={today()} value={day} onChange={e=>setDay(e.target.value)}/></label></div>
+ <div className="form-grid"><label>Serviço<select value={service} onChange={e=>setService(e.target.value)}>{catalog.map(s=><option key={s.id} value={s.id}>{s.name} · {s.variant} · {s.duration_minutes} min</option>)}</select></label><DatePicker label="Dia" value={day} onChange={setDay} min={today()} max={addDays(today(),HORIZON_DAYS)}/></div>
  {!supabase?<p>Consulta disponível só com o site conectado.</p>:loading?<p role="status">Consultando horários…</p>:error?<p role="alert">{error}</p>:slots.length?<>
   <p>{money(slots[0].price_cents)}. {canBook?'Sem pagamento para agendar.':'Nenhuma cobrança nesta consulta.'}{canBook&&svc?.requires_intake?' Este serviço exige a ficha preenchida em Minha conta.':''}</p>
   <ul className="slots">{slots.map(s=><li key={s.starts_at}>{canBook&&session?<button type="button" aria-pressed={chosen?.starts_at===s.starts_at} onClick={()=>choose(s)}>{slotText(s)}</button>:<span>{slotText(s)}</span>}</li>)}</ul>
   {canBook&&!session&&<p>Para agendar um destes horários, <button type="button" className="inline-link" onClick={onAccount}>entre em Minha conta</button>.</p>}
- </>:<p>Nenhum horário disponível para esse serviço nessa data. Consulta limitada aos próximos 90 dias.</p>}
+ </>:<p>Nenhum horário disponível para esse serviço nessa data. Consulta limitada aos próximos {HORIZON_DAYS} dias.</p>}
  {chosen&&canBook&&session&&<form className="booking-confirm" onSubmit={confirm} aria-labelledby="booking-confirm-title">
   <h3 id="booking-confirm-title">Confirmar agendamento</h3>
   <p><strong>{svc?.name} · {svc?.variant}</strong><br/>{when(chosen.starts_at)} até {clock(chosen.ends_at)} · {money(chosen.price_cents)}</p>

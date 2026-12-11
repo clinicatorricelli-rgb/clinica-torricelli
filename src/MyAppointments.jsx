@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';import {supabase} from './supabase';import {money} from './catalog.mjs';
-import {when,clock,todayInClinic,reasonMessage,statusLabel,feeLabel,cancelNotice,changeNotice,cancelResult} from './booking.mjs';
+import {when,clock,todayInClinic,reasonMessage,statusLabel,feeLabel,cancelNotice,changeNotice,cancelResult,addDays} from './booking.mjs';
+import DatePicker from './DatePicker';
 
 // Customer's own appointments. Every rule (24 h, grace, fee) is decided by the database;
 // this screen only explains the consequence before the customer confirms.
@@ -44,7 +45,7 @@ export default function MyAppointments({userId,version=0,onChanged=()=>{},onBook
    {item.can_change&&action?.id!==item.id&&<div className="actions">{item.free_change&&<button onClick={()=>open(item,'move')}>Remarcar</button>}<button onClick={()=>open(item,'cancel')}>Cancelar</button></div>}
    {action?.id===item.id&&action.kind==='cancel'&&<div className="confirm-box" role="group" aria-label="Confirmar cancelamento"><p>{cancelNotice(item)}</p><div className="actions"><button className="primary" disabled={busy} onClick={()=>cancel(item)}>{busy?'Aguarde…':'Confirmar cancelamento'}</button><button disabled={busy} onClick={()=>setAction(null)}>Voltar</button></div></div>}
    {action?.id===item.id&&action.kind==='move'&&<div className="confirm-box" role="group" aria-label="Remarcar">
-    <label>Novo dia<input type="date" min={todayInClinic()} value={day} onChange={e=>setDay(e.target.value)}/></label>
+    <DatePicker label="Novo dia" value={day} onChange={setDay} min={todayInClinic()} max={addDays(todayInClinic(),90)}/>
     {options.length?<ul className="slots">{options.map(s=><li key={s.starts_at}><button type="button" aria-pressed={pick?.starts_at===s.starts_at} onClick={()=>setPick(s)}>{clock(s.starts_at)}–{clock(s.ends_at)}</button></li>)}</ul>:<p>Nenhum horário livre nesse dia.</p>}
     {pick&&<p>Novo horário: <strong>{when(pick.starts_at)}</strong>. A regra aceita no agendamento continua valendo.</p>}
     <div className="actions">{pick&&<button className="primary" disabled={busy} onClick={()=>move(item,pick)}>{busy?'Aguarde…':'Confirmar remarcação'}</button>}<button disabled={busy} onClick={()=>setAction(null)}>Voltar</button></div>
