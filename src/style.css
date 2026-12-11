@@ -248,3 +248,20 @@ input,select,textarea{font-size:16px}
 .phone-code input[name=code]{font-size:22px;letter-spacing:6px;text-align:center;max-width:220px}
 .phone-code-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .phone-code-actions .turnstile{flex-basis:100%}
+/* Dia no padrão brasileiro (src/DatePicker.jsx): o campo nativo seguia o idioma do celular. */
+.date-br{position:relative;margin:16px 0;font-size:14px}
+.date-br-field{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:1px solid #b9aa99;background:#fffdf9;color:#46382d;border-radius:8px;padding:12px;margin-top:7px;font-size:16px;font-weight:500;text-align:left}
+.date-br-field[aria-expanded=true]{border-color:#57432f}
+.date-br-icon{font-size:12px;color:#6d5b48}
+.date-br-panel{margin-top:8px;max-width:360px;border:1px solid #b9aa99;border-radius:10px;background:#fffdf9;padding:12px;box-shadow:0 12px 28px -18px rgba(74,36,14,.45)}
+.date-br-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.date-br-head strong{font-size:15px;color:var(--brown-dark)}
+.date-br-head button{min-width:44px;min-height:40px;padding:4px 10px;font-size:20px;line-height:1;border:1px solid #d7c9b7;border-radius:8px;background:#fff}
+.date-br-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.date-br-weekday{font-size:12px;text-align:center;color:#6d5b48;padding-bottom:2px}
+.date-br-days .day{min-height:40px;padding:6px 0;font-size:15px;font-weight:600;border:1px solid transparent;border-radius:8px;background:transparent;color:#46382d;font-variant-numeric:tabular-nums}
+.date-br-days .day:hover:not(:disabled){border-color:#b9aa99;background:#fff}
+.date-br-days .day.is-today{border-color:var(--gold)}
+.date-br-days .day[aria-pressed=true]{background:#57432f;color:#fff;border-color:#57432f}
+.date-br-days .day:disabled{opacity:.35;cursor:default}
+.date-br-head button:disabled{opacity:.35;cursor:default}
